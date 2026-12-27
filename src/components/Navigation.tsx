@@ -15,9 +15,11 @@ import { useEffect } from "react";
 import { signOut, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import LiveUserCount from "./LiveUserCount";
 import FeedbackModal from "./FeedbackModal";
+import { useToast } from "@/hooks/use-toast";
 
 const Navigation = () => {
   const location = useLocation();
+  const { toast } = useToast();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [user, setUser] = useState(null);
 
@@ -93,8 +95,16 @@ const Navigation = () => {
             ) : (
               <button
                 onClick={async () => {
-                  const provider = new GoogleAuthProvider();
-                  await signInWithPopup(auth, provider);
+                  try {
+                    const provider = new GoogleAuthProvider();
+                    await signInWithPopup(auth, provider);
+                  } catch {
+                    toast({
+                      title: "Sign-in failed",
+                      description: "Please try again.",
+                      variant: "destructive",
+                    });
+                  }
                 }}
                 className="px-4 py-1 rounded bg-primary text-primary-foreground text-s font-semibold shadow hover:bg-primary/90 transition"
               >
